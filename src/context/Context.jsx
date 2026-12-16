@@ -1,4 +1,4 @@
-import {createContext, useState} from "react";
+import {createContext, useRef, useState} from "react";
 import runChat from "../config/gemini";
 
 export const Context = createContext();
@@ -12,51 +12,34 @@ const ContextProvider = (props) => {
     const [loading, setLoading] = useState(false);
     const [resultData, setResultData] = useState("");
 
-    const delayPara = (index, nextWord) => {
-        setTimeout(function () {
-            setResultData(prev => prev + nextWord)
-        }, 75 * index);
-    }
+    const currentRequest = useRef(0);
 
     const newChat = () => {
+        currentRequest.current += 1;
         setLoading(false);
         setShowResult(false);
+        setResultData("");
     }
 
     const onSent = async (prompt) => {
-
-
+        const message = (prompt ?? input).trim();
+        if (!message) return;
+        const request = ++currentRequest.current;
         setResultData("");
         setLoading(true);
         setShowResult(true);
-        let response;
-        if (prompt !== undefined) {
-            response = await runChat(prompt);
-            setRecentPrompt(prompt);
-        } else {
-            setPrevPrompts(prev => [...prev, input]);
-            setRecentPrompt(input);
-            response = await runChat(input);
-        }
-
-        let responseArray = response.split("**");
-        let newResponse = "";
-        for (let i = 0; i < responseArray.length; i++) {
-            if (i === 0 || i % 2 !== 1) {
-                newResponse += responseArray[i];
-            } else {
-                newResponse += "<b>" + responseArray[i] + "</b>"
-            }
-
-        }
-        let newResponse2 = newResponse.split("*").join("</br>");
-        let newResponseArray = newResponse2.split(" ");
-        for (let i = 0; i < newResponseArray.length; i++) {
-            const nextWord = newResponseArray[i];
-            delayPara(i, nextWord + " ");
-        }
-        setLoading(false);
+        setRecentPrompt(message);
+        if (prompt === undefined) setPrevPrompts(prev => [...prev, message]);
         setInput("");
+
+        try {
+            const response = await runChat(message);
+            if (request === currentRequest.current) setResultData(response);
+        } catch (error) {
+            if (request === currentRequest.current) setResultData(error.message || "Unable to generate a response.");
+        } finally {
+            if (request === currentRequest.current) setLoading(false);
+        }
     }
 
     const contextValue = {

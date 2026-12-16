@@ -79,7 +79,7 @@ const Main = () => {
                                     <hr/>
                                 </div>
                                 :
-                                <p dangerouslySetInnerHTML={{__html: resultData}}></p>
+                                <p style={{whiteSpace: "pre-wrap"}}>{resultData}</p>
                             }
                         </div>
                     </div>
@@ -87,8 +87,9 @@ const Main = () => {
                 <div className="main-bottom">
                     <div className="search-box">
                         <textarea rows={rows} onChange={(e) => setInput(e.target.value)}
-                                  onKeyUp={(e) => {
-                                      if (e.key === 'Enter') {
+                                  onKeyDown={(e) => {
+                                      if (e.key === 'Enter' && !e.shiftKey && !loading) {
+                                          e.preventDefault();
                                           onSent();
                                       }
                                   }}
@@ -99,7 +100,7 @@ const Main = () => {
                         <div className="icon-container">
                             <button><img src={assets.gallery_icon} alt=""/></button>
                             <button><img src={assets.mic_icon} alt=""/></button>
-                            <button type="submit" onClick={() => onSent()}><img src={assets.send_icon} alt=""/></button>
+                            <button type="submit" disabled={loading} onClick={() => onSent()}><img src={assets.send_icon} alt=""/></button>
                         </div>
                     </div>
                     <p className="bottom-info">
