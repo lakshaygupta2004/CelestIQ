@@ -40,35 +40,16 @@ CelestIQ - Intelligence beyond the Horizon is a web application built using Reac
 - **Rich UI Elements:** Adds advanced UI elements such as emojis, text formatting options, and user avatars to enrich the chat experience.
 - **Extended Functionality:** Plans to incorporate features like image search, language translation, and more to enhance the chatbot’s capabilities.
 
-## Installation
+## Local development
 
-1. Navigate to the project directory:
+1. Run `npm ci`.
+2. Create `.env.local` using `.env.example`. Set a valid server-side `GEMINI_API_KEY` and an enabled `GEMINI_MODEL`. Do not prefix the key with `VITE_` or put it in browser code.
+3. Run `npx vercel dev` to serve both Vite and the serverless API. Use `npm run dev` for UI-only development.
+4. Run `node --test tests/*.test.js` and `npm run build`.
 
-   ```bash
-   cd CelestIQ - Intelligence beyond the Horizon
-   ```
+## Deployment
 
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Create a `.env.local` file in the root of the project and add your Google Gemini API key:
-
-   ```plaintext
-   GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-   ```
-
-4. Start the development server:
-
-   ```bash
-   vite
-   ```
-
-## Usage
-
-After installation, open your browser and navigate to `http://localhost:5173/` to access the CelestIQ - Intelligence beyond the Horizon application. You can start interacting with the CelestIQ model through the chat interface provided in the application.
+Configure `GEMINI_API_KEY` and `GEMINI_MODEL` in the Vercel project's server environment. Rotate any key previously used in a client-side build. The API validates prompts and applies best-effort per-instance throttling; configure a distributed or edge rate limit and appropriate access control before enabling the public production endpoint.
 
 ## Acknowledgment
 
